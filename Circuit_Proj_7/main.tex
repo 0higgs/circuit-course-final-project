@@ -1,0 +1,304 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Beamer: LC Low‑Pass Filter Design
+% Final Project — Based on Project 6 Format
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{fontawesome}
+\usepackage{circuitikz}
+\usepackage{graphicx}
+\usefonttheme{serif}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{caption}[numbered]
+
+\title{LC Low‑Pass Filter Design and Noise Suppression}
+\subtitle{Project 7: Resonance, Quality Factor and Multisim Verification}
+\author{Hao Haoran, Gao Yihao, Zhu Xingyu, Bai Bowen}
+\institute{Final Project Presentation}
+\date{May 20, 2026}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Outline}
+\setbeamertemplate{section in toc}{
+  \faChevronRight~ \inserttocsection}
+\tableofcontents[hideallsubsections]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+\begin{frame}{Background and Motivation}
+\begin{block}{Practical Problem}
+Real-world voltage signals are rarely pure sinusoids:
+\begin{itemize}
+  \item Low‑frequency control signals
+  \item High‑frequency thermal or switching noise
+\end{itemize}
+\end{block}
+
+\vspace{0.3em}
+\begin{alertblock}{Design Objective}
+Use an \textbf{LC low‑pass filter} to:
+\begin{enumerate}
+  \item Suppress high‑frequency noise
+  \item Achieve voltage gain $>10\times$
+\end{enumerate}
+\end{alertblock}
+
+\vspace{0.3em}
+\textbf{Key idea:} Exploit resonant energy storage in inductors and capacitors.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{LC Filter Theory}
+
+\begin{frame}{Second‑Order LC Low‑Pass Filter}
+\begin{columns}[T]
+\column{0.3\textwidth}
+\textbf{Circuit topology:}
+\begin{itemize}
+  \item Series inductor $L$
+  \item Shunt capacitor $C$
+  \item Load resistance $R$
+\end{itemize}
+
+\vspace{1em}
+Output taken across $C$.
+
+\column{0.6\textwidth}
+\begin{figure}[!ht]
+\centering
+\resizebox{1\textwidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\fontsize{18.2pt}{23.7pt}\selectfont]
+\draw (4.625,11.25) to[R] (7.375,11.25);
+\draw (7.125,11.25) to[L ] (10.25,11.25);
+\draw (10.25,11.25) to[C] (10.25,8.625);
+\draw (4.625,11.25) to[short, -o] (4,11.25) ;
+\draw (10.5,8.625) to[short, -o] (4,8.625) ;
+\draw (10.25,11.25) to[short, -o] (12.5,11.25) ;
+\draw (10.5,8.625) to[short, -o] (12.5,8.625) ;
+\node [font=\fontsize{14.8pt}{19.2pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (4,9) {GND};
+\node [font=\fontsize{14.2pt}{18.5pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (12.5,9) {GND};
+\node [font=\fontsize{14.2pt}{18.5pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (12.375,10.875) {OUT};
+\node [font=\fontsize{14.2pt}{18.5pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (4,10.875) {IN};
+\node [font=\fontsize{18.2pt}{23.7pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (6,11.75) {R};
+\node [font=\fontsize{18.2pt}{23.7pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (8.625,11.75) {L};
+\node [font=\fontsize{18.2pt}{23.7pt}\selectfont, inner xsep=0.080cm, inner ysep=0.085cm, rounded corners=0.020cm] at (9.4,10) {C};
+\end{circuitikz}
+}%
+\caption{Ideal LC low‑pass filter}
+\label{fig:my_label}
+\end{figure}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Transfer Function}
+Applying KVL and phasor analysis:
+
+\[
+H(s) = \frac{V_o(s)}{V_i(s)} =
+\frac{1}{LC\,s^2 + RC\,s + 1}
+\]
+
+Resonant angular frequency:
+
+\[
+\omega_0 = \frac{1}{\sqrt{LC}}
+\]
+
+Damping ratio:
+
+\[
+\zeta = \frac{R}{2}\sqrt{\frac{C}{L}}
+\]
+\end{frame}
+
+\begin{frame}{Quality Factor $Q$ and Voltage Gain}
+The quality factor determines selectivity and magnification:
+
+\[
+Q = \frac{1}{R}\sqrt{\frac{L}{C}}
+\]
+
+At resonance ($\omega = \omega_0$):
+
+\[
+|H(j\omega_0)| \approx Q
+\]
+
+\vspace{1em}
+\begin{block}{Design Requirement}
+\[
+Q > 10 \quad\Rightarrow\quad |V_{\text{out}}| > 10|V_{\text{in}}|
+\]
+\end{block}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Parameter Design from Netlist}
+
+\begin{frame}{Extracted Circuit Parameters}
+From the provided Multisim netlist:
+
+\begin{table}
+\centering
+\begin{tabular}{lcr}
+\toprule
+Component & Symbol & Value \\
+\midrule
+Inductor & $L$ & $1\ \mathrm{H}$ \\
+Capacitor & $C$ & $10.13\ \mu\mathrm{F}$ \\
+Resistor & $R$ & $25\ \Omega$ \\
+\bottomrule
+\end{tabular}
+\caption{Designed LC filter parameters}
+\end{table}
+
+\textbf{Noise source:}
+Thermal noise modeled with $R_n = 200\ \mathrm{k\Omega}$, $B = 500\ \mathrm{kHz}$
+\end{frame}
+
+\begin{frame}{Calculated Performance}
+\textbf{Resonant frequency:}
+\[
+f_0 = \frac{1}{2\pi\sqrt{LC}}
+     \approx 50\ \mathrm{Hz}
+\]
+
+\textbf{Quality factor:}
+\[
+Q = \frac{1}{25}\sqrt{\frac{1}{10.13\times10^{-6}}}
+  \approx 12.5
+\]
+
+\vspace{1em}
+✅ Satisfies $Q > 10$  
+✅ Voltage gain exceeds project specification
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Multisim Simulation}
+
+\begin{frame}{Task 1: Noisy Input Signal}
+A $50\ \mathrm{Hz}$ sinusoid contaminated by wideband thermal noise.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth]{fig2.png}
+\caption{Input waveform with high‑frequency random noise}
+\end{figure}
+\end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Multisim Simulation}
+
+\begin{frame}{Circuit Parameters from Netlist}
+Extracted directly from the exported SPICE netlist:
+
+\vspace{1em}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{lclp{5.5cm}}
+\toprule
+\textbf{Component} & \textbf{Symbol} & \textbf{Value} & \textbf{Description} \\
+\midrule
+Inductor   & $L$   & $1\ \mathrm{H}$           & Filter inductance \\
+Capacitor  & $C$   & $10.13\ \mu\mathrm{F}$    & Filter capacitance \\
+Resistor   & $R$   & $25\ \Omega$              & Load / damping resistor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.8em}
+\begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+        \textbf{Thermal Noise Source (\texttt{V1})}
+        \begin{itemize}
+  \item Model: \texttt{THERMAL\_NOISEV1}
+  \item Equivalent resistance: $200\ \mathrm{k\Omega}$
+  \item Temperature: $27^\circ\mathrm{C}\ (300.15\ \mathrm{K})$
+  \item Bandwidth: $500\ \mathrm{kHz}$
+\end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+        \textbf{Function Generator (\texttt{XFG1})}
+\begin{itemize}
+  \item Waveform: Sinusoid
+  \item Amplitude: $\approx 100\ \mu\mathrm{V}$ (peak)
+  \item Frequency: $50\ \mathrm{Hz}$
+\end{itemize}
+    \end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Task 2: Filtered Output}
+After passing through the LC resonator:
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth]{fig1.png}
+\caption{Filtered output with $>10\times$ amplitude gain}
+\end{figure}
+
+\textbf{Observations:}
+\begin{itemize}
+  \item Noise components above $f_0$ heavily attenuated
+  \item Output amplitude magnified due to resonance
+\end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Engineering Discussion}
+
+\begin{frame}{Why Gain Occurs}
+\begin{itemize}
+  \item Energy oscillates between $L$ and $C$
+  \item Minimal resistive loss → high circulating current
+  \item Voltage across $C$ exceeds source voltage
+\end{itemize}
+
+\vspace{1em}
+\textbf{Caution:}
+\begin{alertblock}{Practical Limits}
+Excessive $Q$ may cause:
+\begin{itemize}
+  \item Component overvoltage
+  \item Narrow bandwidth
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+  \item LC low‑pass filter designed at $f_0 \approx 50\ \mathrm{Hz}$
+  \item Quality factor $Q \approx 12.5 > 10$
+  \item Multisim results confirm both noise suppression and voltage amplification
+\end{itemize}
+
+\vspace{1em}
+\begin{center}
+\textbf{Resonance enables simultaneous filtering and amplification.}
+\end{center}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}
